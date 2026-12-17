@@ -1,0 +1,59 @@
+{
+  "feature_names": [
+    "level_1s_dbm",
+    "bursts_1s",
+    "duty_1s_pct",
+    "gap_1s_ms",
+    "blen_1s_ms",
+    "regular_1s"
+  ],
+  "scales": {
+    "level_1s_dbm": [
+      -60.0,
+      0.0,
+      "lin"
+    ],
+    "bursts_1s": [
+      0.0,
+      100.0,
+      "lin"
+    ],
+    "duty_1s_pct": [
+      0.0,
+      100.0,
+      "lin"
+    ],
+    "gap_1s_ms": [
+      5.0,
+      5000.0,
+      "log"
+    ],
+    "blen_1s_ms": [
+      0.0,
+      50.0,
+      "lin"
+    ],
+    "regular_1s": [
+      0.0,
+      1.0,
+      "lin"
+    ]
+  },
+  "latent_dim": 3,
+  "hidden": 16,
+  "seed": 42,
+  "loaded_from": null,
+  "started": "2026-12-01T12:19:11",
+  "settings": {
+    "BUFFER_S": 600,
+    "LEARN_EVERY": 1,
+    "STEPS_PER_UPDATE": 1,
+    "BATCH": 64,
+    "LR_MIN": 1e-05,
+    "LR_MAX": 0.0001,
+    "START_PLASTICITY": 0.5,
+    "SHOCK": "blend toward a fresh random model",
+    "GRAD_CLIP": 1.0,
+    "WINDOW_MS": 20
+  }
+}
