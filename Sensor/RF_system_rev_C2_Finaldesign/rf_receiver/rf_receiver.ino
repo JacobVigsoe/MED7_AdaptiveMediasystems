@@ -1,4 +1,6 @@
 /*
+This script has been made with help from claude code
+
   rf_receiver.ino - receives rf_sender over ESP-NOW and writes exactly the same lines to USB
   -------------------------------------------------------------------------------------------
   Flash on any ESP32 with USB (S3, C3, C6, classic). The sender sends to the MAC addresses in its RX_MACS list; "stat" prints this board's MAC.

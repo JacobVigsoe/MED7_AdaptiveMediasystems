@@ -1,5 +1,5 @@
 /*
-Made with help from claude code
+This script has been made with help from claude code
 
   rf_sender.ino - DK uplink filter bank (rev C) on the M5Stamp S3: Max, TouchDesigner, ML and phone-guess data
   ------------------------------------------------------------------------------------------------------------
@@ -219,7 +219,7 @@ static void endFrame() {
   pk.mx = {fMaxMv, levelDbm, (uint16_t)sumStart, duty, gap};
   pk.td = {fMaxMv, levelDbm, (uint16_t)sumStart, duty};
   pk.ml = {toDbm(pw / W1), (uint16_t)sumStart, duty * 100, gap, sumStart ? (float)sumAct / sumStart : 0.0f, regular};
-  pk.ph.phones = guessPhones(pk.ph.per_band);
+  //pk.ph.phones = guessPhones(pk.ph.per_band);
   for (int b = 0; b < NB; b++) {
     pk.band[b].peak_mv = fBandMv[b];
     pk.band[b].bg_dbm10 = (int16_t)lroundf(bg[b] * 10);
