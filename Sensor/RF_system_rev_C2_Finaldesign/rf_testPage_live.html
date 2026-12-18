@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF Live · test bench</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#e9edf0; --panel:#f7f9fa; --screen:#fdfefe; --ink:#14202b; --muted:#5a6773; --line:#cdd5dc;
+  --signal:#cf4a12; --trace:#1d6a8a; --soft:#8fb6cc; --ok:#2f7d4f; --bad:#b3261e; --blank:#b9c2ca;
+  --wf0:#eef2f5; --wf1:#8fb6cc; --wf2:#cf4a12; --wf3:#4a1306;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Martian Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0d1318; --panel:#131b22; --screen:#0a1015; --ink:#e2e8ec; --muted:#8996a1; --line:#25313b;
+  --signal:#ff8a3d; --trace:#62b6d6; --soft:#1c5a74; --ok:#5fc48a; --bad:#ff6b5e; --blank:#2c3944;
+  --wf0:#0a1015; --wf1:#1c5a74; --wf2:#ff8a3d; --wf3:#fff0c8; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-ui);padding:20px 16px 40px}
+.wrap{max-width:1320px;margin:0 auto;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+h1{font:800 clamp(30px,5vw,46px)/.95 var(--f-display);margin:0;text-transform:uppercase;letter-spacing:.01em}
+h1 span{color:var(--signal)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{font:600 13px var(--f-ui);border:1px solid var(--ink);background:var(--ink);color:var(--panel);border-radius:4px;padding:8px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.status{font-family:var(--f-data);font-size:12px;display:flex;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--blank);margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--ok)} .dot.err{background:var(--bad)}
+.msg{font-size:13px;border-left:3px solid var(--signal);padding:6px 12px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ph h2{font:600 21px var(--f-display);letter-spacing:.02em;margin:0;text-transform:uppercase}
+.ph p{margin:0;color:var(--muted);font-size:12.5px;max-width:70ch}
+canvas{display:block;width:100%;background:var(--screen);border:1px solid var(--line);border-radius:3px}
+.axisnote{font:10.5px var(--f-data);color:var(--muted);display:flex;justify-content:space-between;margin-top:4px;gap:6px}
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px}
+.phones .big{font:800 96px/1 var(--f-display);color:var(--signal);font-variant-numeric:tabular-nums}
+.phones .big small{font:600 20px var(--f-display);color:var(--muted);margin-left:8px;text-transform:uppercase;letter-spacing:.03em}
+.phones .note{font-size:12px;color:var(--muted);margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font:600 15px var(--f-display);letter-spacing:.03em;padding:2px 8px;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+.chip b{font-family:var(--f-data);font-weight:500;font-size:12px;margin-left:5px}
+.chip.on{background:var(--signal);border-color:var(--signal);color:var(--panel)}
+.structs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}
+.st{padding:12px 14px;min-width:0}
+.st+.st{border-left:1px solid var(--line)}
+.st h3{font:600 17px var(--f-display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font:13px var(--f-data);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#lv,#dy{height:170px}
+.bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.band h3{font:800 30px/.9 var(--f-display);margin:0}
+.band .f{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
+.band .kv{margin-bottom:10px}
+.band canvas{height:300px;image-rendering:pixelated}
+.band .phb{font:600 13px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.band .phb b{color:var(--signal);font-size:17px}
+pre{margin:0;font:11.5px/1.6 var(--f-data);background:var(--screen);border:1px solid var(--line);border-radius:3px;padding:10px 12px;overflow-x:auto;min-height:7em}
+@media (max-width:1100px){.bands{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.structs{grid-template-columns:minmax(0,1fr)}.st+.st{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:640px){.bands{grid-template-columns:repeat(2,minmax(0,1fr))}.phones .big{font-size:72px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="display:grid;gap:6px"><div class="label" style="color:var(--signal)">DK uplink filter bank rev C · rf_sender over USB, or any rf_receiver over ESP-NOW</div><h1>RF <span>Live</span> · test bench</h1></div>
+    <div class="bar">
+      <button class="btn" id="connect">Connect sender or receiver</button>
+      <button class="btn ghost" id="disconnect" disabled>Disconnect</button>
+      <button class="btn ghost" id="rec" disabled>Record</button>
+      <button class="btn ghost" id="save" disabled>Save CSV</button>
+      <button class="btn ghost" id="stat" disabled title="Asks a receiver how many packets it got">Receiver stats</button>
+    </div>
+  </header>
+
+  <div class="panel status" aria-live="polite">
+    <span><i class="dot" id="dot"></i><span id="st">Not connected</span></span>
+    <span id="rate">0 frames/s</span><span id="lost">lost frames 0</span><span id="blank">own radio –</span><span id="boardmsg"></span><span id="recinfo"></span>
+  </div>
+  <div class="msg" id="nosupport" hidden>This browser can't open serial ports. Open this file in <b>Chrome</b> or <b>Edge</b> on a computer.</div>
+
+  <div class="top">
+    <section class="panel phones">
+      <span class="label">Phones (guess)</span>
+      <div class="big" id="p-n">–<small>phones</small></div>
+      <div class="chips" id="p-chips"></div>
+      <div class="note">Counted from the last 2 s: on each band, bursts at clearly different levels (more than 8 dB apart) count as different phones. Leakage from a much stronger band is ignored. A phone moving or changing power can be counted twice; two phones at the same distance on one band count once.</div>
+    </section>
+    <section class="panel structs">
+      <div class="st"><h3>Max struct</h3><div class="kv" id="k-max"></div></div>
+      <div class="st"><h3>TouchDesigner struct</h3><div class="kv" id="k-td"></div></div>
+      <div class="st"><h3>ML struct</h3><div class="kv" id="k-ml"></div></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <div class="ph"><h2>Level · last 10 s</h2><p>level_dbm per 20 ms: all bands added as power, above the quiet floor. Orange = a burst in that frame.</p></div>
+      <canvas id="lv"></canvas>
+      <div class="axisnote"><span>−10 s</span><span>dBm at the detector</span><span>now</span></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Bursts and duty · last 60 s</h2><p>bursts_1s (blue, right axis) and duty_1s (orange, left axis), as sent every 20 ms.</p></div>
+      <canvas id="dy"></canvas>
+      <div class="axisnote"><span>−60 s</span><span>duty % · bursts per second</span><span>now</span></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="ph"><h2>Each band · waterfall</h2><p>One row per 20 ms, newest on top, 5 s tall. Across: the 20 ms of that row, one column per ms. Colour = dB above that band's own background (2 dB → darkest, 30 dB → brightest). A voice call shows as a stripe in the same column; data as long blocks.</p></div>
+    <div class="bands" id="bands"></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>Latest lines</h2><p>Exactly what Max, TouchDesigner and the ML script receive (the bd line is only sent while this page is connected).</p></div>
+    <pre id="log">Plug in rf_sender or an rf_receiver and press Connect.</pre>
+  </section>
+</div>
+
+<script>
+const BANDS=[['B20','832–862 MHz'],['B8','880–915 MHz'],['B1','1920–1980 MHz'],['B7','2500–2570 MHz'],['B3','1710–1785 MHz']];
+const NB=5, FMS=20, N=500, NL=3000, WR=250;
+const $=id=>document.getElementById(id);
+
+// ---------- state ----------
+const S={max:null,td:null,ml:null,ph:null};
+const lvH=new Float32Array(N).fill(-60), burstH=new Uint8Array(N), dutyH=new Float32Array(NL), bpsH=new Float32Array(NL);
+let nF=0, nD=0, frames=0, lastSeq=-1, lost=0, blanked=0, bdCount=0, lastFrameAt=0, recording=false, rec=[], boardMsg='', logLines=[];
+const bandStat=BANDS.map(()=>({peak:0,bg:0,bursts:0,duty:0}));
+const rows=BANDS.map(()=>[]);       // new waterfall rows per band
+function onLine(l){
+  if(!l) return;
+  if(l[0]==='#'){ boardMsg=l.slice(1).trim(); return; }
+  const w=l.split(' '), k=w[0];
+  if(k!=='bd'){ logLines.push(l); if(logLines.length>8) logLines.shift(); }
+  const v=w.slice(1).map(Number);
+  if(k==='max'&&v.length===5){ S.max=v; lastFrameAt=Date.now(); frames++;
+    lvH[nF%N]=v[1]; burstH[nF%N]=0; nF++; dutyH[nD%NL]=v[3]; bpsH[nD%NL]=v[2]; nD++; }
+  else if(k==='td'&&v.length===4) S.td=v;
+  else if(k==='ml'&&v.length===6) S.ml=v;
+  else if(k==='ph'&&v.length===6) S.ph=v;
+  else if(k==='bd'&&w.length===4+NB*4){
+    const seq=+w[1], flags=+w[2]; bdCount++;
+    if(lastSeq>=0&&seq>lastSeq+1&&seq-lastSeq<100000) lost+=seq-lastSeq-1; lastSeq=seq;
+    if(flags&1) blanked++;
+    for(let b=0;b<NB;b++){ const o=3+b*4; bandStat[b]={peak:+w[o],bg:+w[o+1]/10,bursts:+w[o+2],duty:+w[o+3]}; }
+    const hex=w[3+NB*4]; let any=0;
+    if(hex&&hex.length===NB*FMS*2){
+      for(let b=0;b<NB;b++){ const r=new Float32Array(FMS); for(let k2=0;k2<FMS;k2++){ const x=parseInt(hex.substr((b*FMS+k2)*2,2),16)/4; r[k2]=x; if(x>6)any=1; } rows[b].push(r); if(rows[b].length>WR) rows[b].shift(); }
+    }
+    if(nF) burstH[(nF-1)%N]=any;
+    if(recording&&S.max&&S.ml&&S.ph) rec.push([seq,...S.max,...S.ml,...S.ph,...bandStat.flatMap(s=>[s.peak,s.bg,s.bursts,s.duty])].join(','));
+  }
+}
+let textLine='';
+function feed(chunk){ for(const c of chunk){ if(c===10){ onLine(textLine.trim()); textLine=''; } else if(c!==13&&textLine.length<800) textLine+=String.fromCharCode(c); } }
+if (typeof module!=='undefined') module.exports={feed,get:()=>({S,frames,lost,blanked,bandStat,bdCount})};
+
+// ---------- page ----------
+if (typeof document!=='undefined') {
+$('bands').innerHTML=BANDS.map(([n,f],b)=>`<div class="band"><h3>${n}</h3><div class="f">${f} uplink</div>
+  <div class="kv"><span>peak</span><span id="b${b}-pk">–</span><span>background</span><span id="b${b}-bg">–</span><span>bursts / s</span><span id="b${b}-bs">–</span><span>duty</span><span id="b${b}-du">–</span></div>
+  <div class="phb">phones <b id="b${b}-ph">–</b></div>
+  <canvas id="wf${b}"></canvas><div class="axisnote"><span>0</span><span>ms in row</span><span>20</span></div></div>`).join('');
+$('p-chips').innerHTML=BANDS.map(([n],b)=>`<span class="chip" id="pc${b}">${n}<b id="pcn${b}">0</b></span>`).join('');
+const KV={max:['level_mv','level_dbm','bursts_1s','duty_1s','gap_ms'],td:['level_mv','level_dbm','bursts_1s','duty_1s'],ml:['level_1s_dbm','bursts_1s','duty_1s_pct','gap_1s_ms','blen_1s_ms','regular_1s']};
+const FMT={level_mv:v=>v.toFixed(0)+' mV',level_dbm:v=>v.toFixed(1)+' dBm',level_1s_dbm:v=>v.toFixed(1)+' dBm',bursts_1s:v=>v.toFixed(0),duty_1s:v=>v.toFixed(3),duty_1s_pct:v=>v.toFixed(1)+' %',gap_ms:v=>v.toFixed(0)+' ms',gap_1s_ms:v=>v.toFixed(0)+' ms',blen_1s_ms:v=>v.toFixed(1)+' ms',regular_1s:v=>v.toFixed(2)};
+for(const s of ['max','td','ml']) $('k-'+s).innerHTML=KV[s].map((k,i)=>`<span>${k}</span><span id="k-${s}-${i}">–</span>`).join('');
+
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const hex2=h=>{h=h.replace('#','');const v=parseInt(h,16);return [v>>16&255,v>>8&255,v&255]};
+let pal; const readPal=()=>{pal={screen:css('--screen'),muted:css('--muted'),line:css('--line'),signal:css('--signal'),trace:css('--trace'),soft:css('--soft'),stops:['--wf0','--wf1','--wf2','--wf3'].map(k=>hex2(css(k)))}};
+readPal();
+let LUT=new Uint8Array(256*3); const buildLut=()=>{const s=pal.stops;for(let k=0;k<256;k++){const x=k/255*3,i=Math.min(2,Math.floor(x)),f=x-i;for(let c=0;c<3;c++)LUT[k*3+c]=Math.round(s[i][c]+(s[i+1][c]-s[i][c])*f)}}; buildLut();
+const lutIdx=db=>{const t=(db-2)/28;return t<=0?0:t>=1?255:(t*255)|0};
+const wfImg=BANDS.map(()=>null);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readPal();buildLut();wfImg.fill(null)});
+const fit=cv=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height]};
+const FONT='10px "Martian Mono", ui-monospace, monospace', L=50, R=40;
+function hgrid(c,w,y,vals,fmt){c.font=FONT;c.textBaseline='middle';c.textAlign='right';for(const v of vals){c.strokeStyle=pal.line;c.globalAlpha=.7;c.beginPath();c.moveTo(L,y(v));c.lineTo(w-R,y(v));c.stroke();c.globalAlpha=1;c.fillStyle=pal.muted;c.fillText(fmt(v),L-6,y(v))}}
+function drawLv(){
+  const [c,w,h]=fit($('lv')),T=8,B=8,pw=w-L-R,ph=h-T-B; c.fillStyle=pal.screen;c.fillRect(0,0,w,h);
+  const lo=-60; let hi=-20; const M=Math.min(N,nF); for(let k=0;k<M;k++){const v=lvH[(nF-M+k)%N]; if(v>hi)hi=v;} hi=Math.ceil((hi+3)/10)*10;
+  const y=v=>T+(1-(v-lo)/(hi-lo))*ph, vals=[]; for(let v=lo;v<=hi;v+=10)vals.push(v); hgrid(c,w,y,vals,v=>v+' dBm');
+  const bw=pw/N; for(let k=0;k<M;k++){const i=(nF-M+k)%N, v=lvH[i]; if(v<=lo)continue; c.fillStyle=burstH[i]?pal.signal:pal.soft; c.fillRect(L+(N-M+k)*bw,y(v),Math.max(1,bw-.3),y(lo)-y(v));}
+}
+function drawDy(){
+  const [c,w,h]=fit($('dy')),T=8,B=8,pw=w-L-R,ph=h-T-B; c.fillStyle=pal.screen;c.fillRect(0,0,w,h);
+  const M=Math.min(NL,nD); let bmax=20; for(let k=0;k<M;k++){const v=bpsH[(nD-M+k)%NL]; if(v>bmax)bmax=v;} bmax=Math.ceil(bmax/20)*20;
+  const y=v=>T+(1-v)*ph; hgrid(c,w,y,[0,.5,1],v=>Math.round(v*100)+'%');
+  c.textAlign='left';c.fillStyle=pal.trace; for(const v of [0,.5,1]) c.fillText(String(Math.round(v*bmax)),w-R+6,y(v));
+  if(!M) return; const bw=pw/NL;
+  const line=(arr,sc,col)=>{c.strokeStyle=col;c.lineWidth=1.3;c.beginPath();for(let k=0;k<M;k++){const x=L+(NL-M+k)*bw,yy=y(Math.min(1,arr[(nD-M+k)%NL]/sc));k?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();c.lineWidth=1};
+  line(dutyH,1,pal.signal); line(bpsH,bmax,pal.trace);
+}
+function drawWf(b){
+  const cv=$('wf'+b); if(cv.width!==FMS||cv.height!==WR){cv.width=FMS;cv.height=WR;wfImg[b]=null}
+  const g=cv.getContext('2d');
+  if(!wfImg[b]){wfImg[b]=g.createImageData(FMS,WR);const D=wfImg[b].data,s0=pal.stops[0];for(let o=0;o<D.length;o+=4){D[o]=s0[0];D[o+1]=s0[1];D[o+2]=s0[2];D[o+3]=255}}
+  const nr=rows[b]; if(!nr.length) return; rows[b]=[];
+  const D=wfImg[b].data, k=Math.min(nr.length,WR);
+  D.copyWithin(FMS*4*k,0,FMS*4*(WR-k));
+  for(let r=0;r<k;r++){const row=nr[nr.length-1-r]; for(let x=0;x<FMS;x++){const o=(r*FMS+x)*4,q=lutIdx(row[x])*3;D[o]=LUT[q];D[o+1]=LUT[q+1];D[o+2]=LUT[q+2];D[o+3]=255}}
+  g.putImageData(wfImg[b],0,0);
+}
+function updateFast(){
+  for(const s of ['max','td','ml']) if(S[s]) KV[s].forEach((k,i)=>{$(`k-${s}-${i}`).textContent=FMT[k](S[s][i])});
+  if(S.ph){ $('p-n').innerHTML=S.ph[0]+'<small>'+(S.ph[0]===1?'phone':'phones')+'</small>';
+    for(let b=0;b<NB;b++){ const v=S.ph[b+1]; $('pcn'+b).textContent=v; $('pc'+b).className='chip'+(v?' on':''); $(`b${b}-ph`).textContent=v; } }
+  for(let b=0;b<NB;b++){ const s=bandStat[b]; $(`b${b}-pk`).textContent=s.peak+' mV'; $(`b${b}-bg`).textContent=s.bg.toFixed(1)+' dBm'; $(`b${b}-bs`).textContent=s.bursts; $(`b${b}-du`).textContent=s.duty+' %'; }
+}
+let lastCount=0,lastT=performance.now();
+function updateText(){
+  const now=performance.now(); $('rate').textContent=Math.round((frames-lastCount)/((now-lastT)/1000))+' frames/s'+(recording?' · recording '+(rec.length/50).toFixed(1)+' s':''); lastCount=frames; lastT=now;
+  $('lost').textContent='lost frames '+lost; $('lost').style.color=lost?'var(--bad)':'';
+  $('blank').textContent=!bdCount?'own radio –':blanked/bdCount>0.5?'own radio: B7 ignored ~3 ms around each packet':'own radio blanking off';
+  $('boardmsg').textContent=boardMsg?'board: '+boardMsg:'';
+  if(logLines.length) $('log').textContent=logLines.join('\n');
+}
+let lastText=0,lastDraw=0,lastF=-1;
+(function frame(t){
+  if(!document.hidden&&t-lastDraw>33){ if(frames!==lastF){drawLv();for(let b=0;b<NB;b++)drawWf(b);updateFast();lastF=frames;} lastDraw=t; }
+  if(t-lastText>250){ if(!document.hidden){drawDy();updateText();} watchdog(); lastText=t; }
+  requestAnimationFrame(frame)})(0);
+function watchdog(){ if(!wanted) return; const age=lastFrameAt?(Date.now()-lastFrameAt)/1000:0;
+  const extra=(drops?' · USB dropped '+drops+'×':'')+(lastErr?' · last error '+lastErr:'');
+  if(!reading) setState('Waiting for the board'+extra,'err');
+  else if(age>2) setState('Port open, but nothing for '+age.toFixed(0)+' s (rf_sender / rf_receiver on it? receiver on the same Wi-Fi channel?)'+extra,'err');
+  else setState('Receiving'+extra,'on'); }
+
+// ---------- serial ----------
+let port=null, reader=null, reading=false, wanted=false, lastErr='', drops=0;
+const OPTS={baudRate:921600,bufferSize:1<<17};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+if(!('serial' in navigator)){ $('nosupport').hidden=false; $('connect').disabled=true; }
+function setState(txt,cls){$('st').textContent=txt;$('dot').className='dot '+(cls||'')}
+async function say(t){ try{ const wr=port.writable.getWriter(); await wr.write(new TextEncoder().encode(t)); wr.releaseLock(); }catch(e){} }
+async function openAndRead(p){
+  if(reading) return; reading=true; port=p;
+  try{ await port.open(OPTS); }catch(e){ if(e.name!=='InvalidStateError'){ lastErr=e.name; reading=false; return; } }
+  textLine=''; lastSeq=-1; lastFrameAt=Date.now();
+  say('bands 1\n'); const keep=setInterval(()=>say('bands 1\n'),2000);   // again every 2 s, in case the board restarted
+  while(wanted&&port.readable){
+    reader=port.readable.getReader();
+    try{ for(;;){ const {value,done}=await reader.read(); if(done)break; if(value)feed(value); } }
+    catch(e){ lastErr=e.name||String(e); }
+    finally{ try{reader.releaseLock();}catch(e){} }
+    await sleep(20);
+  }
+  clearInterval(keep); if(!wanted) await say('bands 0\n');
+  try{ await port.close(); }catch(e){}
+  if(wanted) drops++;
+  reading=false;
+}
+setInterval(async()=>{
+  if(!wanted||reading||!navigator.serial) return;
+  const ports=await navigator.serial.getPorts(); if(!ports.length) return;
+  const p=ports.includes(port)?port:ports[0];
+  setState('Reconnecting…','err'); openAndRead(p);
+},1500);
+$('connect').onclick=async()=>{
+  let p; try{ p=await navigator.serial.requestPort(); }catch(e){ return; }
+  wanted=true; lastErr=''; drops=0;
+  for(const id of ['disconnect','rec','stat']) $(id).disabled=false; $('connect').disabled=true;
+  setState('Connecting…'); openAndRead(p);
+};
+$('disconnect').onclick=async()=>{ wanted=false; try{await reader?.cancel();}catch(e){} setState('Not connected'); $('connect').disabled=false; $('disconnect').disabled=true; };
+$('stat').onclick=()=>say('stat\n');
+$('rec').onclick=()=>{recording=!recording; $('rec').textContent=recording?'Stop':'Record'; if(recording){rec=[];} else {$('save').disabled=!rec.length; $('recinfo').textContent='recorded '+(rec.length/50).toFixed(1)+' s';}};
+$('save').onclick=()=>{
+  const head=['seq','max_level_mv','max_level_dbm','max_bursts_1s','max_duty_1s','max_gap_ms','ml_level_1s_dbm','ml_bursts_1s','ml_duty_1s_pct','ml_gap_1s_ms','ml_blen_1s_ms','ml_regular_1s','phones',...BANDS.map(b=>'phones_'+b[0]),...BANDS.flatMap(([n])=>[n+'_peak_mv',n+'_bg_dbm',n+'_bursts_1s',n+'_duty_pct'])].join(',');
+  const blob=new Blob([head+'\n'+rec.join('\n')+'\n'],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rf_test_'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+}
+</script>
+</body>
+</html>
